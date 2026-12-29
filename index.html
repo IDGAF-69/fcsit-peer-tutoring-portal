@@ -540,7 +540,9 @@ function requestSession(tutorId){
   const t = tutors.find(x=>x.id===tutorId);
   if (!selectedSlot){ $("#slotErr").style.display="block"; toast("Choose a slot before requesting."); return; }
   const course = $("#bookCourse").value;
-  bookings.unshift({id:"b"+Date.now(), tutorId, tutorName:t.name, course, slot:selectedSlot, status:"pending", with:"You"});
+  const bid = "b"+Date.now();
+  bookings.unshift({id:bid, tutorId, tutorName:t.name, course, slot:selectedSlot, status:"pending", with:"You"});
+  requests.unshift({id:"r"+Date.now(), bookingId:bid, student:"You (demo tutee) → "+t.name, course, slot:selectedSlot, status:"pending"});
   closeModal(); renderBookings(); renderDiscover();
   notify(`Booking request sent to ${t.name} for ${course} (${selectedSlot}). Status: Pending.`);
   toast(`Request sent to ${t.name} — status: Pending.`);
@@ -596,13 +598,17 @@ function decideRequest(id, accept){
   const r = requests.find(x=>x.id===id); if(!r) return;
   if (accept){
     r.status = "confirmed";
-    bookings.unshift({id:"b"+Date.now(), tutorId:"me", tutorName:"You (tutor)", course:r.course, slot:r.slot, status:"confirmed", with:r.student});
+    const linked = r.bookingId ? bookings.find(x=>x.id===r.bookingId) : null;
+    if (linked) linked.status = "confirmed";
+    else bookings.unshift({id:"b"+Date.now(), tutorId:"me", tutorName:"You (tutor)", course:r.course, slot:r.slot, status:"confirmed", with:r.student});
     notify(`You accepted ${r.student} for ${r.course} (${r.slot}). Session confirmed on the shared calendar.`);
     toast("Accepted — session added to the shared calendar.");
   } else {
     const reason = prompt("Reason for declining (shared with the student):", "Slot no longer available");
     if (reason === null) return;
     r.status = "declined"; r.reason = reason || "No reason given";
+    const linkedD = r.bookingId ? bookings.find(x=>x.id===r.bookingId) : null;
+    if (linkedD) linkedD.status = "declined";
     notify(`You declined ${r.student} for ${r.course}. Reason shared: ${r.reason}.`);
     toast("Declined — the slot is freed for other students.");
   }
