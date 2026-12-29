@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCSIT Peer Tutoring &amp; Mentorship Web Portal — TechSolve Prototype</title>
+<style>
+:root{
+  --bg:#f2f4f7; --cell:#ffffff; --label:#14202e; --label2:#4c5b6b; --label3:#7a8794;
+  --accent:#0b5fa5; --accent-fill:#0b5fa5; --accent-soft:#e3eff8; --teal:#0e7c7b;
+  --green:#177245; --green-soft:#e2f2e8; --amber:#9a6206; --amber-soft:#fdf0d5;
+  --red:#b3261e; --red-soft:#fbe7e5; --sep:rgba(20,32,46,.12); --fill:rgba(20,32,46,.06);
+  --radius:18px; --shadow:0 1px 2px rgba(20,32,46,.06),0 8px 24px rgba(20,32,46,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--label);line-height:1.45}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ---------- Auth ---------- */
+#authView{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.auth-hero{background:linear-gradient(150deg,#0a2e4f 0%,#0b5fa5 58%,#0e7c7b 130%);color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-hero .brand{font-weight:700;letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;opacity:.85}
+.auth-hero h1{font-size:2.6rem;line-height:1.12;font-weight:750;max-width:14ch;margin:18px 0 14px}
+.auth-hero p{color:rgba(255,255,255,.86);max-width:46ch;font-size:1.05rem}
+.hero-points{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.hero-points div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px;min-width:150px}
+.hero-points b{display:block;font-size:1.25rem}
+.hero-points span{font-size:.85rem;color:rgba(255,255,255,.85)}
+.auth-hero footer{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:40px}
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.auth-card{width:100%;max-width:420px;background:var(--cell);border-radius:24px;box-shadow:var(--shadow);padding:32px}
+.auth-card h2{font-size:1.5rem;font-weight:720}
+.auth-card .sub{color:var(--label2);margin:6px 0 20px;font-size:.95rem}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:3px;margin-bottom:18px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:600;color:var(--label2)}
+.seg button[aria-selected="true"]{background:var(--cell);color:var(--label);box-shadow:0 1px 4px rgba(20,32,46,.16)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.85rem;font-weight:600;color:var(--label2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;min-height:48px;border:1px solid var(--sep);border-radius:12px;padding:11px 14px;background:#fbfcfd}
+.field textarea{min-height:84px;resize:vertical}
+.field .err{display:none;color:var(--red);font-size:.85rem;margin-top:6px;font-weight:550}
+.field.invalid input{border-color:var(--red)}
+.field.invalid .err{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 22px;border-radius:13px;font-weight:650;font-size:1rem;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98);opacity:.88}
+.btn-primary{background:var(--accent-fill);color:#fff;width:100%}
+.btn-tinted{background:var(--accent-soft);color:var(--accent)}
+.btn-plain{color:var(--accent);padding:11px 10px}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-green{background:var(--green-soft);color:var(--green)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.demo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.demo-note{text-align:center;color:var(--label3);font-size:.82rem;margin-top:16px}
+
+/* ---------- App shell ---------- */
+#appView{display:none;min-height:100vh}
+.shell{display:grid;grid-template-columns:258px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:22px 16px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(170%);border-right:.5px solid var(--sep);display:flex;flex-direction:column}
+.logo{display:flex;gap:11px;align-items:center;padding:4px 8px 18px}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(140deg,#0b5fa5,#0e7c7b);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.05rem}
+.logo b{display:block;font-size:.98rem;line-height:1.2}
+.logo span{font-size:.78rem;color:var(--label2)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:11px;min-height:46px;padding:10px 12px;border-radius:12px;text-align:left;font-weight:560;color:var(--label)}
+.nav button .ic{width:22px;text-align:center;font-size:1.02rem}
+.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav button:hover{background:var(--fill)}
+.nav button[aria-current="page"]:hover{background:var(--accent-soft)}
+.side-user{margin-top:auto;background:var(--fill);border-radius:16px;padding:14px}
+.side-user b{display:block;font-size:.95rem}
+.side-user span{font-size:.82rem;color:var(--label2)}
+.side-user button{color:var(--accent);font-weight:650;margin-top:8px;padding:4px 0}
+main{padding:30px 38px 64px;max-width:1180px;width:100%;margin:0 auto}
+.page{display:none}
+.page.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.active{animation:none}.btn{transition:none}}
+.page-head{margin-bottom:22px}
+.page-head h2{font-size:1.85rem;font-weight:750;letter-spacing:-.01em}
+.page-head p{color:var(--label2);margin-top:4px;max-width:68ch}
+.card{background:var(--cell);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.stat b{font-size:1.7rem;display:block}
+.stat span{color:var(--label2);font-size:.9rem}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;min-height:50px;border:1px solid var(--sep);border-radius:14px;padding:12px 16px 12px 44px;background:var(--cell);box-shadow:var(--shadow)}
+.search::before{content:"⌕";position:absolute;left:15px;top:50%;transform:translateY(-54%);font-size:1.3rem;color:var(--label3)}
+.toolbar select{min-height:50px;border:1px solid var(--sep);border-radius:14px;padding:10px 14px;background:var(--cell);box-shadow:var(--shadow);font-weight:560}
+.tutors{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.tutor-card{display:flex;flex-direction:column;gap:12px}
+.tutor-top{display:flex;gap:13px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:750;font-size:1.05rem;flex:none}
+.tutor-top h3{font-size:1.08rem}
+.tutor-top p{color:var(--label2);font-size:.88rem}
+.rating{color:var(--amber);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:.82rem;border-radius:999px;padding:5px 11px}
+.chip.grey{background:var(--fill);color:var(--label2)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-height:42px;padding:9px 14px;border:1.5px solid var(--sep);border-radius:11px;font-weight:600;background:#fff}
+.slot:hover{border-color:var(--accent)}
+.slot[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
+.slot.booked{opacity:.42;text-decoration:line-through;cursor:not-allowed}
+.card-actions{display:flex;gap:10px;margin-top:auto}
+.card-actions .btn{flex:1}
+.empty{text-align:center;padding:52px 24px;color:var(--label2)}
+.empty h3{color:var(--label);font-size:1.2rem;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;border-radius:999px;padding:4px 11px}
+.badge.pending{background:var(--amber-soft);color:var(--amber)}
+.badge.confirmed{background:var(--green-soft);color:var(--green)}
+.badge.declined,.badge.cancelled{background:var(--red-soft);color:var(--red)}
+.badge.completed{background:var(--accent-soft);color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:12px}
+.row-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.row-card .grow{flex:1;min-width:220px}
+.row-card h3{font-size:1.02rem}
+.row-card p{color:var(--label2);font-size:.9rem}
+.section-title{font-size:1.15rem;font-weight:720;margin:26px 0 12px}
+.section-title:first-child{margin-top:0}
+.two-col{grid-template-columns:1fr 1fr}
+.stars{display:flex;gap:4px}
+.stars button{font-size:1.7rem;color:#c8d2dc;line-height:1;padding:6px;min-width:44px;min-height:44px}
+.stars button.on{color:#e8a100}
+.review{border-top:.5px solid var(--sep);padding:13px 0}
+.review:first-of-type{border-top:none}
+.review p{color:var(--label2);font-size:.93rem;margin-top:3px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#14202e;color:#fff;padding:13px 20px;border-radius:14px;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-back{position:fixed;inset:0;background:rgba(10,20,32,.46);display:none;place-items:center;padding:20px;z-index:50}
+.modal-back.open{display:grid}
+.modal{background:var(--cell);border-radius:22px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:28px;animation:fade .25s ease}
+.modal h3{font-size:1.35rem;margin-bottom:6px}
+.modal .sub{color:var(--label2);margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions .btn{flex:1}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin:14px 0}
+.kv dt{color:var(--label2);font-weight:600;font-size:.9rem}
+.kv dd{font-weight:580}
+@media (max-width:900px){
+  #authView{grid-template-columns:1fr}
+  .auth-hero{padding:36px 28px}
+  .auth-hero h1{font-size:2rem}
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:sticky;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:12px}
+  .logo{padding:0 8px 0 0}.logo div:last-child{display:none}
+  .nav{flex-direction:row}
+  .nav button{white-space:nowrap}
+  .side-user{display:none}
+  main{padding:22px 18px 56px}
+  .two-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH (DFD 1.0 Account & Profile) ================= -->
+<section id="authView" aria-label="Sign in">
+  <div class="auth-hero">
+    <div>
+      <div class="brand">Universiti Malaya · FCSIT</div>
+      <h1>Peer tutoring, without the group-chat chaos.</h1>
+      <p>Find senior tutors by course code, book a slot in under three minutes, and keep every session and review in one place.</p>
+      <div class="hero-points">
+        <div><b>5</b><span>core workflows</span></div>
+        <div><b>&lt; 3 min</b><span>to book a session</span></div>
+        <div><b>Free</b><span>peer-to-peer, always</span></div>
+      </div>
+    </div>
+    <footer>TechSolve · OCC 10 · WIA2006 Systems Analysis &amp; Design — interactive prototype with mock data.</footer>
+  </div>
+  <div class="auth-panel">
+    <form class="auth-card" id="authForm" novalidate>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSub">Sign in with your UM student email.</p>
+      <div class="seg" role="tablist" aria-label="Account mode">
+        <button type="button" id="tabLogin" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" id="tabSignup" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+      <div class="field" id="nameField" hidden>
+        <label for="authName">Full name</label>
+        <input id="authName" type="text" placeholder="e.g. Aina Rahman" autocomplete="name">
+        <div class="err">Please enter your full name.</div>
+      </div>
+      <div class="field" id="emailField">
+        <label for="authEmail">UM student email</label>
+        <input id="authEmail" type="email" placeholder="you@siswa.um.edu.my" autocomplete="email">
+        <div class="err">Enter a valid email, e.g. you@siswa.um.edu.my.</div>
+      </div>
+      <div class="field" id="passField">
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" placeholder="••••••••" autocomplete="current-password">
+        <div class="err">Password must be at least 6 characters.</div>
+      </div>
+      <div class="field" id="roleField" hidden>
+        <label>I am joining as a</label>
+        <div class="seg" role="tablist" aria-label="Role" style="margin:0">
+          <button type="button" id="roleTutee" role="tab" aria-selected="true">Tutee</button>
+          <button type="button" id="roleTutor" role="tab" aria-selected="false">Tutor</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit" id="authSubmit">Sign In</button>
+      <div class="demo-row">
+        <button class="btn btn-tinted" type="button" id="demoTutee">Demo: Tutee</button>
+        <button class="btn btn-tinted" type="button" id="demoTutor">Demo: Tutor</button>
+      </div>
+      <p class="demo-note">Prototype only — any valid-looking email works. No real account is created.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="appView">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark" aria-hidden="true">PT</div>
+        <div><b>Peer Tutoring</b><span>FCSIT Web Portal</span></div>
+      </div>
+      <nav class="nav" id="mainNav" aria-label="Main"></nav>
+      <div class="side-user">
+        <b id="sideName">—</b>
+        <span id="sideRole">—</span><br>
+        <button type="button" id="editProfile">Edit Profile</button> · <button type="button" id="signOut">Sign Out</button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Discover (DFD 3.0 Search & Match) -->
+      <section class="page" id="page-discover">
+        <div class="page-head">
+          <h2 id="discoverTitle">Find a tutor</h2>
+          <p>Search by course code or tutor name, then filter by rating and specialisation. Ratings come from completed sessions only.</p>
+        </div>
+        <div class="grid stats" id="discoverStats"></div>
+        <div class="toolbar">
+          <div class="search"><input id="searchInput" type="search" placeholder="Search course code or tutor, e.g. WIA1002" aria-label="Search tutors"></div>
+          <select id="ratingFilter" aria-label="Minimum rating">
+            <option value="0">Any rating</option>
+            <option value="4">4.0 &amp; above</option>
+            <option value="4.5">4.5 &amp; above</option>
+          </select>
+          <select id="specFilter" aria-label="Specialisation">
+            <option value="">All specialisations</option>
+          </select>
+          <select id="mentorFilter" aria-label="Mentorship">
+            <option value="">Tutoring &amp; mentorship</option>
+            <option value="mentor">Mentors only</option>
+          </select>
+        </div>
+        <div class="grid tutors" id="tutorGrid"></div>
+        <div class="card empty" id="tutorEmpty" hidden>
+          <h3>No tutors match your search</h3>
+          <p>Check the course code, or clear the filters to see every available tutor.</p>
+          <p style="margin-top:16px"><button class="btn btn-tinted" id="resetFilters" type="button">Reset Filters</button></p>
+        </div>
+      </section>
+
+      <!-- Bookings (DFD 4.0 Booking & Calendar) -->
+      <section class="page" id="page-bookings">
+        <div class="page-head">
+          <h2>My bookings</h2>
+          <p>Requests you sent and sessions on your shared calendar. A booking is confirmed only after the tutor accepts.</p>
+        </div>
+        <h3 class="section-title">Requests</h3>
+        <div class="list" id="bookingList"></div>
+        <h3 class="section-title">Notifications</h3>
+        <div class="list" id="notifList"></div>
+        <h3 class="section-title">Shared booking calendar</h3>
+        <div class="list" id="calendarList"></div>
+      </section>
+
+      <!-- Tutor studio (DFD 2.0 Availability + 4.0 approvals) -->
+      <section class="page" id="page-studio">
+        <div class="page-head">
+          <h2>Tutor studio</h2>
+          <p>Publish the courses you tutor and your weekly slots, then accept or decline incoming requests.</p>
+        </div>
+        <div class="grid stats" id="studioStats"></div>
+        <h3 class="section-title">Incoming requests</h3>
+        <div class="list" id="requestList"></div>
+        <div class="grid two-col" style="margin-top:8px">
+          <div class="card">
+            <h3 class="section-title">My courses</h3>
+            <div class="chips" id="myCourses" style="margin-bottom:16px"></div>
+            <form id="addCourseForm">
+              <div class="field"><label for="courseCode">Add a course code</label>
+                <input id="courseCode" type="text" placeholder="e.g. WIA2006" maxlength="9">
+                <div class="err">Use a course code like WIA2006.</div>
+              </div>
+              <button class="btn btn-tinted" type="submit">Add Course</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 class="section-title">My weekly slots</h3>
+            <div class="chips" id="mySlots" style="margin-bottom:16px"></div>
+            <form id="addSlotForm">
+              <div class="field"><label for="slotDay">Day</label>
+                <select id="slotDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+              </div>
+              <div class="field"><label for="slotTime">Time</label>
+                <select id="slotTime"><option>10:00–12:00</option><option>14:00–16:00</option><option>16:00–18:00</option><option>20:00–22:00</option></select>
+              </div>
+              <button class="btn btn-tinted" type="submit">Add Slot</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- History & feedback (DFD 5.0) -->
+      <section class="page" id="page-history">
+        <div class="page-head">
+          <h2>History &amp; feedback</h2>
+          <p>Completed and cancelled sessions, plus the ratings and reviews that help the next student choose.</p>
+        </div>
+        <div class="list" id="historyList"></div>
+        <h3 class="section-title">Student reviews</h3>
+        <div class="card" id="reviewWall"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Tutor detail / booking modal -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Mock data stores D1–D4 ============ */
+const AVATAR_COLORS = ["#0b5fa5","#0e7c7b","#7c4dbd","#b3541e","#177245","#a33d6e","#3d5a99","#8a6d00"];
+const tutors = [ // D1 users + D2 availability + D4 ratings
+  {id:"t1",name:"Aina Rahman",year:"Year 3 · Computer Science",spec:"Programming",courses:["WIA1002","WIX1001"],rating:4.9,reviews:32,slots:["Tue 14:00–16:00","Thu 10:00–12:00"],mentor:true,bio:"Data structures survivor. I explain recursion with drawings first, code second."},
+  {id:"t2",name:"Daniel Tan",year:"Year 4 · Artificial Intelligence",spec:"Mathematics",courses:["WIA2003","WIX1002"],rating:4.8,reviews:27,slots:["Mon 16:00–18:00","Wed 14:00–16:00"],bio:"Probability and statistics, minus the panic. Bring your tutorial questions."},
+  {id:"t3",name:"Priya Nair",year:"Year 3 · Software Engineering",spec:"Databases",courses:["WIA2001","WIA1002"],rating:4.7,reviews:21,slots:["Tue 10:00–12:00","Fri 14:00–16:00"],bio:"SQL, ERDs and normalisation — we will make your schema make sense."},
+  {id:"t4",name:"Marcus Lee",year:"Year 4 · Computer Science",spec:"Systems Design",courses:["WIA2006","WIX2002"],rating:4.9,reviews:38,slots:["Wed 10:00–12:00","Thu 14:00–16:00"],mentor:true,bio:"DFDs, FDDs and project planning for SAD and project management."},
+  {id:"t5",name:"Siti Nurhaliza Ahmad",year:"Year 3 · Information Systems",spec:"Mobile Development",courses:["WIA2007","WIX1001"],rating:4.6,reviews:18,slots:["Mon 10:00–12:00","Fri 16:00–18:00"],mentor:true,bio:"Android Studio debugging and UI polish for your mobile project."},
+  {id:"t6",name:"Kevin Wong",year:"Year 4 · Data Science",spec:"Mathematics",courses:["WIA2003","WIA1002"],rating:4.4,reviews:15,slots:["Tue 16:00–18:00","Thu 20:00–22:00"],bio:"Linear algebra and stats with worked examples from past papers."},
+  {id:"t7",name:"Mei Ling Chong",year:"Year 3 · Artificial Intelligence",spec:"Programming",courses:["WIX1001","WIA2007"],rating:4.8,reviews:24,slots:["Wed 16:00–18:00","Fri 10:00–12:00"],bio:"Python fundamentals and first-year programming confidence."},
+  {id:"t8",name:"Arjun Singh",year:"Year 4 · Software Engineering",spec:"Databases",courses:["WIA2001","WIA2006"],rating:4.5,reviews:19,slots:["Mon 14:00–16:00","Thu 16:00–18:00"],bio:"Database design reviews and SAD documentation walkthroughs."}
+];
+let bookings = [ // D3 bookings
+  {id:"b1",tutorId:"t4",tutorName:"Marcus Lee",course:"WIA2006",slot:"Thu 14:00–16:00",status:"confirmed",with:"You"},
+  {id:"b2",tutorId:"t2",tutorName:"Daniel Tan",course:"WIA2003",slot:"Wed 14:00–16:00",status:"pending",with:"You"}
+];
+let requests = [ // incoming to demo tutor
+  {id:"r1",student:"Farah Aziz (Year 2)",course:"WIA2006",slot:"Tue 14:00–16:00",status:"pending"},
+  {id:"r2",student:"Jason Ng (Year 1)",course:"WIA1002",slot:"Thu 10:00–12:00",status:"pending"}
+];
+let history = [ // D3 history + D4 feedback
+  {id:"h1",tutorName:"Priya Nair",course:"WIA1002",when:"Last Tuesday · 10:00–12:00",status:"completed",rated:false},
+  {id:"h2",tutorName:"Daniel Tan",course:"WIA2003",when:"Two weeks ago · 16:00–18:00",status:"completed",rated:true,stars:5},
+  {id:"h3",tutorName:"Kevin Wong",course:"WIA2003",when:"Three weeks ago · 20:00–22:00",status:"cancelled",rated:false}
+];
+let reviews = [ // D4
+  {name:"Farah A.",tutor:"Marcus Lee",stars:5,text:"Walked through our DFD level by level. Our group finally stopped arguing about data stores."},
+  {name:"Jason N.",tutor:"Aina Rahman",stars:5,text:"Booked in two minutes, and the session fixed my linked-list assignment the same night."},
+  {name:"Hui Wen",tutor:"Priya Nair",stars:4,text:"Clear ERD feedback with examples. Would book again before the database test."}
+];
+const myTutorProfile = {courses:["WIA2006"],slots:["Tue 14:00–16:00","Thu 10:00–12:00"]};
+let user = null;         // {name, role}
+let authMode = "login";  // login | signup
+let authRole = "tutee";
+let selectedSlot = null; // in tutor modal
+let ratingDraft = {};    // historyId -> stars
+let notifications = [];
+function notify(msg){ notifications.unshift({msg, at:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}); saveState(); renderNotifications(); }
+function saveState(){ try{ localStorage.setItem("techsolve-prototype", JSON.stringify({bookings,requests,history,reviews,myTutorProfile,notifications})); }catch(e){} }
+function loadState(){ try{ const d=JSON.parse(localStorage.getItem("techsolve-prototype")||"null"); if(!d) return;
+  bookings=d.bookings||bookings; requests=d.requests||requests; history=d.history||history;
+  reviews=d.reviews||reviews; notifications=d.notifications||[];
+  if(d.myTutorProfile){ myTutorProfile.courses=d.myTutorProfile.courses||myTutorProfile.courses; myTutorProfile.slots=d.myTutorProfile.slots||myTutorProfile.slots; }
+}catch(e){} }
+function renderNotifications(){ const el=$("#notifList"); if(!el) return;
+  el.innerHTML = notifications.length ? notifications.slice(0,6).map(n=>`<div class="card row-card"><div class="grow"><p style="color:var(--label)">${esc(n.msg)}</p></div><span style="color:var(--label3);font-size:.85rem">${esc(n.at)}</span></div>`).join("")
+    : '<div class="card empty"><h3>No notifications yet</h3><p>Booking updates will appear here.</p></div>'; }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const starsText = n => "★".repeat(n) + "☆".repeat(5-n);
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200); }
+
+/* ============ Auth (TC-01, TC-02) ============ */
+function setAuthMode(mode){
+  authMode = mode;
+  $("#tabLogin").setAttribute("aria-selected", mode==="login");
+  $("#tabSignup").setAttribute("aria-selected", mode==="signup");
+  $("#nameField").hidden = mode==="login";
+  $("#roleField").hidden = mode==="login";
+  $("#authTitle").textContent = mode==="login" ? "Welcome back" : "Create your account";
+  $("#authSub").textContent = mode==="login" ? "Sign in with your UM student email." : "Join as a tutee looking for help, or a tutor offering it.";
+  $("#authSubmit").textContent = mode==="login" ? "Sign In" : "Create Account";
+}
+$("#tabLogin").onclick = () => setAuthMode("login");
+$("#tabSignup").onclick = () => setAuthMode("signup");
+$("#roleTutee").onclick = () => { authRole="tutee"; $("#roleTutee").setAttribute("aria-selected","true"); $("#roleTutor").setAttribute("aria-selected","false"); };
+$("#roleTutor").onclick = () => { authRole="tutor"; $("#roleTutor").setAttribute("aria-selected","true"); $("#roleTutee").setAttribute("aria-selected","false"); };
+
+function markInvalid(fieldId, bad){ $(fieldId).classList.toggle("invalid", bad); return !bad; }
+$("#authForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = $("#authEmail").value.trim();
+  const pass = $("#authPass").value;
+  let ok = markInvalid("#emailField", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  ok = markInvalid("#passField", pass.length < 6) && ok;
+  let name = email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g, c=>c.toUpperCase());
+  if (authMode==="signup"){
+    const n = $("#authName").value.trim();
+    ok = markInvalid("#nameField", n.length < 2) && ok;
+    if (n) name = n;
+  }
+  if (!ok){ toast("Please fix the highlighted fields."); return; }
+  enterApp(name, authMode==="signup" ? authRole : "tutee");
+});
+$("#demoTutee").onclick = () => enterApp("Xie Xiangyang","tutee");
+$("#demoTutor").onclick = () => enterApp("Xie Xiangyang","tutor");
+$("#signOut").onclick = () => { user=null; $("#appView").style.display="none"; $("#authView").style.display="grid"; };
+
+function enterApp(name, role){
+  user = {name, role};
+  $("#authView").style.display = "none";
+  $("#appView").style.display = "block";
+  $("#sideName").textContent = name;
+  $("#sideRole").textContent = role==="tutor" ? "Tutor · FCSIT" : "Tutee · FCSIT";
+  $("#discoverTitle").textContent = role==="tutor" ? "Tutors on the portal" : "Find a tutor";
+  buildNav(); renderAll();
+  showPage(role==="tutor" ? "studio" : "discover");
+  toast("Welcome, " + name.split(" ")[0] + ". Signed in as " + role + ".");
+}
+
+/* ============ Navigation (TC-14) ============ */
+const NAV = [
+  {id:"discover",label:"Discover Tutors",icon:"⌕",roles:["tutee","tutor"]},
+  {id:"bookings",label:"My Bookings",icon:"▦",roles:["tutee","tutor"]},
+  {id:"studio",label:"Tutor Studio",icon:"✎",roles:["tutor"]},
+  {id:"history",label:"History & Feedback",icon:"★",roles:["tutee","tutor"]}
+];
+function buildNav(){
+  $("#mainNav").innerHTML = NAV.filter(n=>n.roles.includes(user.role))
+    .map(n=>`<button type="button" data-page="${n.id}"><span class="ic" aria-hidden="true">${n.icon}</span>${n.label}</button>`).join("");
+  document.querySelectorAll("#mainNav button").forEach(b => b.onclick = () => showPage(b.dataset.page));
+}
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active", p.id==="page-"+id));
+  document.querySelectorAll("#mainNav button").forEach(b=>{
+    if (b.dataset.page===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  window.scrollTo({top:0});
+}
+
+/* ============ Discover (TC-04, TC-05, TC-06) ============ */
+function specOptions(){
+  const specs = [...new Set(tutors.map(t=>t.spec))].sort();
+  $("#specFilter").innerHTML = '<option value="">All specialisations</option>' + specs.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+function renderDiscover(){
+  const q = $("#searchInput").value.trim().toLowerCase();
+  const minR = parseFloat($("#ratingFilter").value);
+  const spec = $("#specFilter").value;
+  const mentorOnly = $("#mentorFilter").value==="mentor";
+  const list = tutors.filter(t =>
+    (!q || t.name.toLowerCase().includes(q) || t.courses.some(c=>c.toLowerCase().includes(q))) &&
+    t.rating >= minR && (!spec || t.spec===spec) && (!mentorOnly || t.mentor));
+  $("#discoverStats").innerHTML = `
+    <div class="card stat"><b>${tutors.length}</b><span>verified peer tutors</span></div>
+    <div class="card stat"><b>${new Set(tutors.flatMap(t=>t.courses)).size}</b><span>courses covered</span></div>
+    <div class="card stat"><b>${bookings.filter(b=>b.status==="confirmed").length}</b><span>your confirmed sessions</span></div>
+    <div class="card stat"><b>4.7 ★</b><span>average tutor rating</span></div>`;
+  $("#tutorGrid").innerHTML = list.map((t,i)=>`
+    <article class="card tutor-card">
+      <div class="tutor-top">
+        <div class="avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}" aria-hidden="true">${initials(t.name)}</div>
+        <div><h3>${esc(t.name)}</h3><p>${esc(t.year)}</p>
+        <p><span class="rating">★ ${t.rating.toFixed(1)}</span> · ${t.reviews} reviews</p></div>
+      </div>
+      <p style="color:var(--label2);font-size:.93rem">${esc(t.bio)}</p>
+      <div class="chips">${t.courses.map(c=>`<span class="chip">${c}</span>`).join("")}<span class="chip grey">${esc(t.spec)}</span>${t.mentor?'<span class="chip">Mentor</span>':""}</div>
+      <div class="card-actions">
+        <button class="btn btn-tinted" type="button" onclick="openTutor('${t.id}')">View Profile &amp; Reviews</button>
+        <button class="btn btn-primary" type="button" style="width:auto" onclick="openTutor('${t.id}',true)">Book a Slot</button>
+      </div>
+    </article>`).join("");
+  $("#tutorEmpty").hidden = list.length > 0;
+  $("#tutorGrid").style.display = list.length ? "grid" : "none";
+}
+["searchInput","ratingFilter","specFilter","mentorFilter"].forEach(id=>{
+  $("#"+id).addEventListener("input", renderDiscover);
+  $("#"+id).addEventListener("change", renderDiscover);
+});
+$("#resetFilters").onclick = () => { $("#searchInput").value=""; $("#ratingFilter").value="0"; $("#specFilter").value=""; $("#mentorFilter").value=""; renderDiscover(); };
+
+/* ============ Tutor modal + booking (TC-07, TC-14) ============ */
+function openTutor(id, focusSlots){
+  const t = tutors.find(x=>x.id===id); if(!t) return;
+  selectedSlot = null;
+  const taken = new Set(bookings.filter(b=>b.tutorId===id && b.status!=="declined").map(b=>b.slot));
+  const tReviews = reviews.filter(r=>r.tutor===t.name);
+  $("#modalBox").innerHTML = `
+    <div class="tutor-top" style="margin-bottom:8px">
+      <div class="avatar" style="background:${AVATAR_COLORS[tutors.indexOf(t)%AVATAR_COLORS.length]}" aria-hidden="true">${initials(t.name)}</div>
+      <div><h3 id="modalTitle">${esc(t.name)}</h3>
+      <p>${esc(t.year)} · <span class="rating">★ ${t.rating.toFixed(1)}</span> (${t.reviews} reviews)</p></div>
+    </div>
+    <p class="sub">${esc(t.bio)}</p>
+    <div class="chips" style="margin-bottom:18px">${t.courses.map(c=>`<span class="chip">${c}</span>`).join("")}<span class="chip grey">${esc(t.spec)}</span></div>
+    <div class="field"><label for="bookCourse">Course</label>
+      <select id="bookCourse">${t.courses.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div class="field"><label>Available slots this week</label>
+      <div class="slots" id="slotRow">
+        ${t.slots.map(s=> taken.has(s)
+          ? `<button type="button" class="slot booked" disabled aria-label="${s} already requested">${s}</button>`
+          : `<button type="button" class="slot" aria-pressed="false" onclick="pickSlot(this,'${s}')">${s}</button>`).join("")}
+      </div>
+      <div class="err" id="slotErr">Please choose a slot first.</div>
+    </div>
+    <h4 style="margin:20px 0 4px">Student reviews</h4>
+    ${tReviews.length ? tReviews.map(r=>`<div class="review"><b>${esc(r.name)}</b> <span class="rating">${starsText(r.stars)}</span><p>${esc(r.text)}</p></div>`).join("")
+      : '<p style="color:var(--label2);font-size:.93rem">No written reviews yet — ratings come from completed sessions.</p>'}
+    <div class="modal-actions">
+      <button class="btn btn-tinted" type="button" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" type="button" style="width:auto" onclick="requestSession('${t.id}')">Request Session</button>
+    </div>`;
+  $("#modalBack").classList.add("open");
+  if (focusSlots) { const b=$("#slotRow .slot:not(.booked)"); if(b) b.focus(); }
+}
+function pickSlot(btn, slot){
+  selectedSlot = slot;
+  document.querySelectorAll("#slotRow .slot").forEach(b=>b.setAttribute("aria-pressed", b===btn ? "true":"false"));
+  $("#slotErr").style.display = "none";
+}
+function requestSession(tutorId){
+  const t = tutors.find(x=>x.id===tutorId);
+  if (!selectedSlot){ $("#slotErr").style.display="block"; toast("Choose a slot before requesting."); return; }
+  const course = $("#bookCourse").value;
+  bookings.unshift({id:"b"+Date.now(), tutorId, tutorName:t.name, course, slot:selectedSlot, status:"pending", with:"You"});
+  closeModal(); renderBookings(); renderDiscover();
+  notify(`Booking request sent to ${t.name} for ${course} (${selectedSlot}). Status: Pending.`);
+  toast(`Request sent to ${t.name} — status: Pending.`);
+  showPage("bookings");
+}
+function closeModal(){ $("#modalBack").classList.remove("open"); }
+$("#modalBack").addEventListener("click", e=>{ if(e.target.id==="modalBack") closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+
+/* ============ Bookings + calendar (TC-10) ============ */
+const badge = s => `<span class="badge ${s}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+function renderBookings(){
+  $("#bookingList").innerHTML = bookings.length ? bookings.map(b=>`
+    <div class="card row-card">
+      <div class="grow"><h3>${esc(b.course)} with ${esc(b.tutorName)}</h3><p>${esc(b.slot)} · ${b.status==="confirmed" ? "FCSIT Student Discussion Area · or join online: meet.google.com/techsolve-demo" : "Venue confirmed after tutor accepts"}</p></div>
+      ${badge(b.status)}
+      ${b.status==="pending" ? `<button class="btn btn-danger" type="button" onclick="cancelBooking('${b.id}')">Cancel Request</button>`:""}
+    </div>`).join("")
+    : '<div class="card empty"><h3>No bookings yet</h3><p>Find a tutor and request your first session.</p></div>';
+  const confirmed = bookings.filter(b=>b.status==="confirmed");
+  $("#calendarList").innerHTML = confirmed.length ? confirmed.map(b=>`
+    <div class="card row-card">
+      <div class="grow"><h3>${esc(b.slot)}</h3><p>${esc(b.course)} · ${esc(b.tutorName)} · visible to both tutee and tutor</p></div>
+      ${badge("confirmed")}
+    </div>`).join("")
+    : '<div class="card empty"><h3>Nothing on the calendar</h3><p>Confirmed sessions will appear here for both roles.</p></div>';
+}
+function cancelBooking(id){
+  const b = bookings.find(x=>x.id===id); if(b) b.status="cancelled";
+  saveState(); renderBookings(); renderDiscover(); toast("Request cancelled. The slot is free again.");
+}
+
+/* ============ Tutor studio (TC-03, TC-08, TC-09) ============ */
+function renderStudio(){
+  $("#studioStats").innerHTML = `
+    <div class="card stat"><b>${requests.filter(r=>r.status==="pending").length}</b><span>requests awaiting you</span></div>
+    <div class="card stat"><b>${myTutorProfile.courses.length}</b><span>courses you tutor</span></div>
+    <div class="card stat"><b>${myTutorProfile.slots.length}</b><span>weekly slots published</span></div>
+    <div class="card stat"><b>4.9 ★</b><span>your tutor rating</span></div>`;
+  $("#requestList").innerHTML = requests.length ? requests.map(r=>`
+    <div class="card row-card">
+      <div class="grow"><h3>${esc(r.course)} — ${esc(r.student)}</h3><p>Requested slot: ${esc(r.slot)}${r.reason ? " · Reason: "+esc(r.reason):""}</p></div>
+      ${badge(r.status)}
+      ${r.status==="pending" ? `
+        <button class="btn btn-green" type="button" onclick="decideRequest('${r.id}',true)">Accept</button>
+        <button class="btn btn-danger" type="button" onclick="decideRequest('${r.id}',false)">Reject</button>`:""}
+    </div>`).join("")
+    : '<div class="card empty"><h3>No incoming requests</h3><p>New booking requests will land here.</p></div>';
+  $("#myCourses").innerHTML = myTutorProfile.courses.map(c=>`<span class="chip">${c}</span>`).join("");
+  $("#mySlots").innerHTML = myTutorProfile.slots.map(s=>`<span class="chip grey">${s}</span>`).join("");
+}
+function decideRequest(id, accept){
+  const r = requests.find(x=>x.id===id); if(!r) return;
+  if (accept){
+    r.status = "confirmed";
+    bookings.unshift({id:"b"+Date.now(), tutorId:"me", tutorName:"You (tutor)", course:r.course, slot:r.slot, status:"confirmed", with:r.student});
+    notify(`You accepted ${r.student} for ${r.course} (${r.slot}). Session confirmed on the shared calendar.`);
+    toast("Accepted — session added to the shared calendar.");
+  } else {
+    const reason = prompt("Reason for declining (shared with the student):", "Slot no longer available");
+    if (reason === null) return;
+    r.status = "declined"; r.reason = reason || "No reason given";
+    notify(`You declined ${r.student} for ${r.course}. Reason shared: ${r.reason}.`);
+    toast("Declined — the slot is freed for other students.");
+  }
+  renderStudio(); renderBookings();
+}
+$("#addCourseForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const code = $("#courseCode").value.trim().toUpperCase();
+  const ok = /^[A-Z]{3}\d{4}$/.test(code);
+  e.target.querySelector(".field").classList.toggle("invalid", !ok);
+  if (!ok) return;
+  if (!myTutorProfile.courses.includes(code)) myTutorProfile.courses.push(code);
+  $("#courseCode").value=""; renderStudio();
+  saveState(); toast(code + " added to your tutor profile.");
+});
+$("#addSlotForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const slot = $("#slotDay").value.slice(0,3) + " " + $("#slotTime").value;
+  if (!myTutorProfile.slots.includes(slot)) myTutorProfile.slots.push(slot);
+  saveState(); renderStudio(); toast("Slot published: " + slot + ".");
+});
+
+/* ============ History & feedback (TC-11, TC-12, TC-13) ============ */
+function renderHistory(){
+  $("#historyList").innerHTML = history.map(h=>`
+    <div class="card">
+      <div class="row-card">
+        <div class="grow"><h3>${esc(h.course)} with ${esc(h.tutorName)}</h3><p>${esc(h.when)}</p></div>
+        ${badge(h.status)}
+      </div>
+      ${h.status==="completed" && !h.rated ? `
+        <div style="margin-top:16px">
+          <label style="font-weight:650">Rate this session</label>
+          <div class="stars" role="radiogroup" aria-label="Star rating for ${esc(h.tutorName)}">
+            ${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n} star${n>1?"s":""}" class="${(ratingDraft[h.id]||0)>=n?"on":""}" onclick="pickStars('${h.id}',${n})">★</button>`).join("")}
+          </div>
+          <div class="field" style="margin-top:8px"><label for="fb-${h.id}">Written feedback (optional)</label>
+            <textarea id="fb-${h.id}" placeholder="What helped most?"></textarea></div>
+          <div class="err" id="err-${h.id}" style="display:none;color:var(--red);font-weight:600;margin-bottom:10px">Please select a star rating before submitting.</div>
+          <button class="btn btn-primary" type="button" style="width:auto" onclick="submitRating('${h.id}')">Submit Feedback</button>
+        </div>` : ""}
+      ${h.rated ? `<p style="margin-top:12px"><span class="rating">${starsText(h.stars)}</span> <span style="color:var(--label2)">You rated this session.</span></p>` : ""}
+    </div>`).join("");
+  $("#reviewWall").innerHTML = reviews.map(r=>`
+    <div class="review"><b>${esc(r.name)}</b> on <b>${esc(r.tutor)}</b> <span class="rating">${starsText(r.stars)}</span>
+    <p>${esc(r.text)}</p></div>`).join("");
+}
+function pickStars(id, n){ ratingDraft[id]=n; renderHistory(); }
+function submitRating(id){
+  const h = history.find(x=>x.id===id); if(!h) return;
+  const n = ratingDraft[id] || 0;
+  if (!n){ $("#err-"+id).style.display="block"; toast("Select a star rating first."); return; }
+  const text = ($("#fb-"+id).value || "").trim();
+  h.rated = true; h.stars = n;
+  reviews.unshift({name:"You", tutor:h.tutorName, stars:n, text:text || "Session completed via the portal."});
+  saveState(); renderHistory(); toast("Feedback saved — thank you.");
+}
+
+$("#editProfile").onclick = () => {
+  $("#modalBox").innerHTML = `
+    <h3 id="modalTitle">Edit profile</h3>
+    <p class="sub">DFD 1.0 Account &amp; Profile — changes apply across the portal.</p>
+    <form id="profileForm">
+      <div class="field"><label for="pfName">Full name</label><input id="pfName" type="text" value="${esc(user.name)}"></div>
+      <div class="field"><label for="pfBio">${user.role==="tutor" ? "Tutor bio shown to students" : "About you (shown to your tutors)"}</label>
+      <textarea id="pfBio">${esc(user.bio||"")}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-tinted" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" type="submit" style="width:auto">Save Profile</button>
+      </div>
+    </form>`;
+  $("#modalBack").classList.add("open");
+  $("#profileForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const n=$("#pfName").value.trim(); if(n.length<2){ toast("Name is too short."); return; }
+    user.name=n; user.bio=$("#pfBio").value.trim();
+    $("#sideName").textContent=n; closeModal(); toast("Profile saved.");
+  });
+};
+function renderAll(){ loadState(); specOptions(); renderNotifications(); renderDiscover(); renderBookings(); renderStudio(); renderHistory(); }
+</script>
+</body>
+</html>
